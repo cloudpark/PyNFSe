@@ -130,3 +130,11 @@ class LoteRPS(object):
             lista_rps=[RPS.criar_a_partir_de_dados(dados_rps) for dados_rps in dados_lote_rps['lista_rps']],
             numero_lote=dados_lote_rps['numero_lote'],
         )
+
+
+class PedidoCancelamento(object):
+    numero_nota = None
+    prestador = Prestador()
+    codigo_municipio = None
+    identificador = None
+    codigo_cancelamento = None

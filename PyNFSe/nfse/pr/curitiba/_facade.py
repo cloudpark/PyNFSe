@@ -47,8 +47,8 @@ class Facade:
     def consultar_lote_rps(self, prestador, protocolo):
         xml = s.consulta_lote_rps(prestador, protocolo)
         xml_retorno = self._servicos_wsdl.consultar_lote_rps(xml)
-
-        return xml_retorno
+        response = self.sanitize_response(xml_retorno)
+        return response
 
     def recepcionar_lote_rps(self, lote_rps):
         xml = s.envio_lote_rps(lote_rps).encode('utf-8')
