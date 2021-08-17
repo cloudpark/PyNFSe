@@ -60,9 +60,9 @@ class Facade:
     def cancelar_nfse(self, pedido_cancelamento_nfse):
         xml = s.cancela_nfse(pedido_cancelamento_nfse)
         xml = self._assinador.sign_cancellation_request(xml)
-        xml_retorno = self._servicos_wsdl.cancelar_nfse(xml)
-
-        return xml_retorno
+        response = self._servicos_wsdl.cancelar_nfse(xml)
+        response = self.sanitize_response(response)
+        return response
 
     def validar_xml(self, xml):
         retorno = self._servicos_wsdl.validar_xml(xml)
