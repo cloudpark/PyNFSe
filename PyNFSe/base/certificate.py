@@ -25,7 +25,7 @@ def get_certificate(cfx_certificate_filepath, password):
 
 
 def _create_temp_file(content):
-    temp_file = NamedTemporaryFile()
+    temp_file = NamedTemporaryFile(delete=False)
     temp_file.write(content)
     temp_file.seek(0)
 

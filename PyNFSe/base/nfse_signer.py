@@ -3,6 +3,11 @@ from lxml import etree
 from signxml import XMLSigner, methods
 
 
+class XMLSignerWithSHA1(XMLSigner):
+    def check_deprecated_methods(self):
+        pass
+
+
 class NFSeSigner:
 
     def __init__(self, certificate, key, namespace):
@@ -46,7 +51,7 @@ class NFSeSigner:
         return cancellation_request_signed
 
     def sign(self, data, reference_uri):
-        signer = XMLSigner(
+        signer = XMLSignerWithSHA1(
             method=methods.detached,
             signature_algorithm="rsa-sha1",
             digest_algorithm='sha1',
