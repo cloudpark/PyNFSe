@@ -43,7 +43,7 @@ setup(
     long_description=LONG_DESCRIPTION,
     license='MIT License',
     platforms='any',
-    version='0.1.0',
+    version='0.1.2',
     url='https://github.com/marcelobelli/PyNFSe',
     author='Marcelo Belli',
     author_email='marcelo@belli.me',
