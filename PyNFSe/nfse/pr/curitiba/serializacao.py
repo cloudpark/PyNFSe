@@ -1,7 +1,21 @@
 # -*- coding: utf-8 -*-
+import re
+
 from pyxb import BIND
 
 from PyNFSe.nfse.pr.curitiba import _schema as nfse_schema
+
+# Limpeza de documento (CPF/CNPJ) preservando o CNPJ alfanumérico (IN RFB 2.229/2024).
+# Remove apenas a máscara (. / - e espaços) e converte para maiúsculas; nunca remove letras
+# nem converte o valor para número. Mantém o comprimento bruto (11 CPF / 14 CNPJ) para o
+# despacho do PyXB e é byte-idêntico para documentos numéricos já limpos.
+_MASCARA_DOCUMENTO = re.compile(r'[./\- ]')
+
+
+def _format_cpf_cnpj(valor):
+    if valor is None:
+        return valor
+    return _MASCARA_DOCUMENTO.sub('', str(valor)).upper()
 
 
 def consulta_nfse_por_numero(prestador, numero_nfse):
@@ -81,7 +95,7 @@ def envio_lote_rps(lote_rps):
     serial_lote_rps = nfse_schema.tcLoteRps()
     serial_lote_rps.NumeroLote = lote_rps.numero_lote
     serial_lote_rps.id = lote_rps.identificador
-    serial_lote_rps.Cnpj = lote_rps.cnpj
+    serial_lote_rps.Cnpj = _format_cpf_cnpj(lote_rps.cnpj)
     serial_lote_rps.InscricaoMunicipal = lote_rps.inscricao_municipal
     serial_lote_rps.QuantidadeRps = len(lote_rps.lista_rps)
     serial_lote_rps.ListaRps = BIND()
@@ -101,7 +115,7 @@ def cancela_nfse(pedido_cancelamento_nfse):
 
     id_nfse = nfse_schema.tcIdentificacaoNfse()
     id_nfse.Numero = pedido_cancelamento_nfse.numero_nota
-    id_nfse.Cnpj = pedido_cancelamento_nfse.prestador.cnpj
+    id_nfse.Cnpj = _format_cpf_cnpj(pedido_cancelamento_nfse.prestador.cnpj)
     id_nfse.InscricaoMunicipal = pedido_cancelamento_nfse.prestador.inscricao_municipal
     id_nfse.CodigoMunicipio = pedido_cancelamento_nfse.codigo_municipio
 
@@ -126,7 +140,7 @@ def _serial_prestador(prestador):
 
     id_prestador = nfse_schema.tcIdentificacaoPrestador()
     id_prestador_schema = {
-        'Cnpj': prestador.cnpj,
+        'Cnpj': _format_cpf_cnpj(prestador.cnpj),
         'InscricaoMunicipal': prestador.inscricao_municipal
     }
     for key, value in id_prestador_schema.items():
@@ -151,7 +165,7 @@ def _serial_tomador(tomador):
 
     id_tomador = nfse_schema.tcIdentificacaoTomador()
     id_tomador_schema = {
-        'CpfCnpj': tomador.numero_documento,
+        'CpfCnpj': _format_cpf_cnpj(tomador.numero_documento),
         'InscricaoMunicipal': tomador.inscricao_municipal,
     }
     for key, value in id_tomador_schema.items():
